@@ -1,3 +1,12 @@
-<!doctype html><html><head><meta charset="utf-8"><title>ReviewBot</title><style>body{font:16px system-ui;max-width:900px;margin:40px auto;padding:16px;background:#101827;color:#e5e7eb}article{background:#202c40;padding:16px;margin:12px 0;border-radius:10px}button{padding:8px}small{color:#a5b4fc}</style></head><body><h1>ReviewBot Dashboard</h1><p>Automated Python security review</p><h2 id="count">Loading report…</h2><main id="results"></main><script>
-fetch('./report.json').then(r=>{if(!r.ok)throw Error();return r.json()}).then(items=>{document.querySelector('#count').textContent=items.length+' findings';for(const x of items){let a=document.createElement('article');for(const s of [x.issue,x.file+':'+x.line,x.fix]){let p=document.createElement('p');p.textContent=s;a.append(p)}document.querySelector('#results').append(a)}}).catch(()=>document.querySelector('#count').textContent='No report available');
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Java ReviewBot</title>
+<style>body{font:16px system-ui;max-width:900px;margin:40px auto;padding:16px;background:#101827;color:#e5e7eb}article{background:#202c40;padding:16px;margin:12px 0;border-radius:10px}small{color:#a5b4fc}p{overflow-wrap:anywhere}</style></head>
+<body><h1>Java ReviewBot</h1><p>Java static analysis report</p><h2 id="count">Loading report...</h2><main id="results"></main>
+<script>
+fetch('./report.json').then(r=>{if(!r.ok)throw Error();return r.json()}).then(items=>{
+document.querySelector('#count').textContent=items.length+' findings';
+for(const x of items){const a=document.createElement('article');
+for(const s of ['Language: '+x.language,'File: '+x.file,'Line: '+x.line,'Bug: '+x.issue,'Severity: '+x.severity,'Reason: '+x.reason,'Suggested fix: '+x.fix]){const p=document.createElement('p');p.textContent=s;a.append(p)}
+document.querySelector('#results').append(a)}
+}).catch(()=>document.querySelector('#count').textContent='No report available');
 </script></body></html>
