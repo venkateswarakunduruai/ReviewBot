@@ -70,7 +70,7 @@ def scan(root):
     if files:
         with tempfile.TemporaryDirectory() as out:
             try:
-                proc = subprocess.run(["javac", "-proc:none", "-d", out, "-Xdiags:short",
+                proc = subprocess.run(["javac", "-proc:none", "-d", out, "-Xdiags:compact",
                                        *[str(p) for p in files]], capture_output=True, text=True, timeout=60)
                 pattern = r'(?m)^(.+?\.java):(\d+): error: (.+)$'
                 for m in re.finditer(pattern, proc.stderr):
