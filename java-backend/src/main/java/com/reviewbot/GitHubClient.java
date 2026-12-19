@@ -34,9 +34,11 @@ public class GitHubClient {
  }
  String installationToken(long id){
   try{
-   String pem=env("GITHUB_PRIVATE_KEY").replace("\\n","\n").replace("-----BEGIN PRIVATE KEY-----","").replace("-----END PRIVATE KEY-----","").replaceAll("\\s","");
+   String pem=env("GITHUB_PRIVATE_KEY").replace("\\n","\n");
    boolean pkcs1=pem.contains("-----BEGIN RSA PRIVATE KEY-----");
-   pem=pem.replace("-----BEGIN RSA PRIVATE KEY-----","").replace("-----END RSA PRIVATE KEY-----","");
+   pem=pem.replace("-----BEGIN PRIVATE KEY-----","").replace("-----END PRIVATE KEY-----","")
+     .replace("-----BEGIN RSA PRIVATE KEY-----","").replace("-----END RSA PRIVATE KEY-----","")
+     .replaceAll("\\s","");
    byte[] der=Base64.getDecoder().decode(pem);
    if(pkcs1) der=wrapPkcs1(der);
    PrivateKey key=KeyFactory.getInstance("RSA").generatePrivate(new PKCS8EncodedKeySpec(der));
