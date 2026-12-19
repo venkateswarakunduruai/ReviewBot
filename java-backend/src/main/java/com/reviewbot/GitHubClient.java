@@ -40,6 +40,18 @@ public class GitHubClient {
      .replace("-----BEGIN RSA PRIVATE KEY-----","").replace("-----END RSA PRIVATE KEY-----","")
      .replaceAll("\\s","");
    byte[] der=Base64.getDecoder().decode(pem);
+   // A PEM may have been stored without its header. Inspect the DER structure.
+   if (!pkcs1) {
+    int pos=1;
+    if (der.length<4 || der[0]!=0x30) throw new IllegalArgumentException("Invalid RSA key");
+    int len=der[pos++] & 255;
+    if ((len & 128)!=0) pos+=len & 127;
+    if (pos+3>=der.length || der[pos++]!=0x02) throw new IllegalArgumentException("Invalid RSA key version");
+    int versionLength=der[pos++] & 255;
+    pos+=versionLength;
+    if (pos>=der.length) throw new IllegalArgumentException("Invalid RSA key");
+    pkcs1=der[pos]==0x02;
+   }
    if(pkcs1) der=wrapPkcs1(der);
    PrivateKey key=KeyFactory.getInstance("RSA").generatePrivate(new PKCS8EncodedKeySpec(der));
    long now=Instant.now().getEpochSecond();
