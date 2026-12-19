@@ -21,10 +21,25 @@ public class GitHubClient {
   return n.get("access_token").asText();
  }
  static String b64(byte[] b){return Base64.getUrlEncoder().withoutPadding().encodeToString(b);}
+ static byte[] wrapPkcs1(byte[] key){
+  byte[] prefix=HexFormat.of().parseHex("020100300d06092a864886f70d0101010500");
+  byte[] oct=derTag(4,key);byte[] body=new byte[prefix.length+oct.length];
+  System.arraycopy(prefix,0,body,0,prefix.length);System.arraycopy(oct,0,body,prefix.length,oct.length);
+  return derTag(48,body);
+ }
+ static byte[] derTag(int tag,byte[] data){
+  java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream();out.write(tag);
+  int n=data.length;if(n<128)out.write(n);else{int bytes=(32-Integer.numberOfLeadingZeros(n)+7)/8;out.write(128|bytes);for(int i=bytes-1;i>=0;i--)out.write(n >>> (8*i));}
+  out.writeBytes(data);return out.toByteArray();
+ }
  String installationToken(long id){
   try{
    String pem=env("GITHUB_PRIVATE_KEY").replace("\\n","\n").replace("-----BEGIN PRIVATE KEY-----","").replace("-----END PRIVATE KEY-----","").replaceAll("\\s","");
-   PrivateKey key=KeyFactory.getInstance("RSA").generatePrivate(new PKCS8EncodedKeySpec(Base64.getDecoder().decode(pem)));
+   boolean pkcs1=pem.contains("-----BEGIN RSA PRIVATE KEY-----");
+   pem=pem.replace("-----BEGIN RSA PRIVATE KEY-----","").replace("-----END RSA PRIVATE KEY-----","");
+   byte[] der=Base64.getDecoder().decode(pem);
+   if(pkcs1) der=wrapPkcs1(der);
+   PrivateKey key=KeyFactory.getInstance("RSA").generatePrivate(new PKCS8EncodedKeySpec(der));
    long now=Instant.now().getEpochSecond();
    String h=b64("{\"alg\":\"RS256\",\"typ\":\"JWT\"}".getBytes(StandardCharsets.UTF_8));
    String p=b64(("{\"iat\":"+(now-60)+",\"exp\":"+(now+540)+",\"iss\":\""+env("GITHUB_APP_ID")+"\"}").getBytes(StandardCharsets.UTF_8));
