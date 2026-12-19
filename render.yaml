@@ -1,6 +1,7 @@
 services:
   - type: web
     name: reviewbot-java
+    plan: free
     runtime: docker
     rootDir: java-backend
     healthCheckPath: /health
@@ -36,3 +37,4 @@ services:
         sync: false
 databases:
   - name: reviewbot-db
+    plan: free
