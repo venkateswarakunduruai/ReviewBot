@@ -1,16 +1,25 @@
-# ReviewBot
+# Java ReviewBot
 
-A starter static code review dashboard. The scanner detects selected risky Python calls using AST parsing; it does not execute or automatically fix code. Findings are heuristics, not proof of vulnerabilities. This version does not use an LLM.
+A Java-only static review prototype. GitHub Actions scans .java files on pushes to main and publishes a JSON-backed dashboard to GitHub Pages.
+
+## Features
+- Java compiler diagnostics (javac, annotation processing disabled)
+- Heuristic checks for potential null dereferences, empty catch blocks, hardcoded secrets and concatenated SQL execution calls
+- Findings include file, line, severity, reason and suggested fix
+
+## Demo
+examples/BuggyExample.java contains intentional bugs. The workflow scans it automatically.
 
 ## Run locally
+Install Python 3 and JDK 21, then:
 ```bash
 python scanner.py .
 python -m http.server 8000
 ```
 Open http://localhost:8000
 
-## Publish
-In Settings > Pages, select GitHub Actions as the source. Run the Review and publish workflow in Actions. The deployment URL appears in the deployment job.
+## Deploy
+Settings > Pages > Build and deployment > Source: GitHub Actions. Run Review and publish in Actions.
 
-## Scope
-The workflow scans this repository on pushes to main. To review another repository, install a workflow there or configure a GitHub App with appropriate permissions. Never expose private source or sensitive findings on a public Pages site. Review reports before publishing.
+## Limitations
+Rules are heuristic and may miss bugs or report false positives. Compiler errors may reflect missing dependencies or classpaths. This prototype does not use an LLM, automatically fix code, post PR comments or scan other repositories without installation. Do not publish private source or sensitive findings on public Pages. The Python file is the scanner implementation; only Java source files are reviewed.
